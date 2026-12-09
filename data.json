@@ -1,0 +1,20 @@
+{
+  "period": "2026",
+  "currency": "UAH",
+  "updatedAt": "2026-12-09",
+  "organization": "CDC",
+  "rows": [
+    {"month":"Січень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Лютий","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Березень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Квітень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Травень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Червень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Липень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Серпень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Вересень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Жовтень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Листопад","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0},
+    {"month":"Грудень","beneficiaries":0,"households":0,"aidKits":0,"fundsRaised":0,"fundsSpent":0}
+  ]
+}
