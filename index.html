@@ -1,2 +1,186 @@
-<!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Дашборд CDC</title><style>:root{--bg:#f3f7f6;--card:#fff;--ink:#18332f;--muted:#6b7f7a;--green:#126d5a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}header{background:#fff;border-bottom:1px solid #dde8e4}.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800}.updated{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px 0}.card{background:var(--card);border:1px solid #e2ebe8;border-radius:16px;padding:18px}.card h3{margin:0;color:var(--muted);font-size:14px}.card strong{display:block;font-size:32px;margin-top:8px}.section{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.chart{min-height:330px}.chart h2,.table h2{margin:0 0 14px;font-size:18px}.bars{height:250px;display:flex;align-items:flex-end;gap:8px;border-bottom:1px solid #d7e3df;padding:12px 4px 0}.bar-wrap{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}.bar{width:72%;max-width:42px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#3d9b82,var(--green));min-height:2px}.table{overflow:auto}.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{text-align:left;color:var(--muted);font-weight:600}.tbl th,.tbl td{padding:10px;border-bottom:1px solid #edf2f0}.empty{color:var(--muted);text-align:center;padding:40px 8px}@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.section{grid-template-columns:1fr}}@media(max-width:500px){.wrap{padding:16px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.updated{text-align:right}.card strong{font-size:27px}}</style></head><body><header><div class="wrap top"><div class="brand"><div class="mark">CDC</div><div><b id="org">Аналітичний дашборд</b><br><span class="updated" id="period"></span></div></div><div class="updated">Оновлено: <span id="updated"></span></div></div></header><main class="wrap"><div class="grid"><div class="card"><h3>Охоплено людей</h3><strong id="beneficiaries">—</strong></div><div class="card"><h3>Домогосподарств</h3><strong id="households">—</strong></div><div class="card"><h3>Наборів допомоги</h3><strong id="kits">—</strong></div><div class="card"><h3>Використано коштів</h3><strong id="spent">—</strong></div></div><div class="section"><div class="card chart"><h2>Охоплення по місяцях</h2><div id="chart" class="bars"></div></div><div class="card table"><h2>Підсумки за місяць</h2><table class="tbl"><thead><tr><th>Місяць</th><th>Людей</th><th>Домогосп.</th></tr></thead><tbody id="tbody"></tbody></table></div></div></main><script>const fmt=new Intl.NumberFormat('uk-UA');async function init(){try{const r=await fetch('./data.json',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();const sum=k=>d.rows.reduce((a,x)=>a+(Number(x[k])||0),0);beneficiaries.textContent=fmt.format(sum('beneficiaries'));households.textContent=fmt.format(sum('households'));kits.textContent=fmt.format(sum('aidKits'));spent.textContent=fmt.format(sum('fundsSpent'))+' '+(d.currency||'');period.textContent='Період: '+(d.period||'');updated.textContent=d.updatedAt||'—';org.textContent=d.organization?'Аналітичний дашборд — '+d.organization:'Аналітичний дашборд';const max=Math.max(1,...d.rows.map(x=>Number(x.beneficiaries)||0));chart.innerHTML=d.rows.map(x=>`<div class="bar-wrap" title="${x.month}: ${fmt.format(x.beneficiaries||0)}"><div class="bar" style="height:${Math.max(2,(x.beneficiaries/max)*100)}%"></div></div>`).join('');tbody.innerHTML=d.rows.map(x=>`<tr><td>${x.month}</td><td>${fmt.format(x.beneficiaries||0)}</td><td>${fmt.format(x.households||0)}</td></tr>`).join('')}catch(e){document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="card empty">Не вдалося завантажити data.json</div>')}}init();</script></body></html>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Інфекційна захворюваність в Одеській області</title>
+<style>
+:root{--nav:#17375e;--bg:#f3f5f9;--card:#fff;--ink:#17375e;--mut:#5b6f8a;--line:#d9e0ea;--bar:#1e90ff;--bar2:#9fb6d3;--sel:#ff8a1e;--on-nav:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nav:#0f2a4a;--bg:#0b1626;--card:#12263f;--ink:#dbe7f5;--mut:#8ea5c2;--line:#25405f;--bar2:#4b6685;color-scheme:dark}}
+:root[data-theme="dark"]{--nav:#0f2a4a;--bg:#0b1626;--card:#12263f;--ink:#dbe7f5;--mut:#8ea5c2;--line:#25405f;--bar2:#4b6685;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+header{background:var(--nav);color:var(--on-nav);display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px}
+header h1{font-size:17px;margin:0;flex:1 1 220px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid #fff;border-radius:3px;background:#fff;color:#17375e;cursor:pointer}
+nav button[aria-pressed="true"]{background:transparent;color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.wrap{display:grid;grid-template-columns:190px 1fr;min-height:70vh}
+aside{background:var(--nav);color:var(--on-nav);padding:12px;font-size:12px}
+aside label{display:block;margin:0 0 10px}
+aside select{width:100%;margin-top:3px;font:inherit;font-size:12px;padding:5px;border-radius:3px;border:1px solid #fff;background:var(--card);color:var(--ink)}
+.clr{background:none;border:0;color:#fff;font:inherit;font-size:12px;cursor:pointer;padding:0 0 12px;text-decoration:underline}
+.asof{margin-top:16px;opacity:.8}
+main{padding:12px;min-width:0}
+.kpis{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.kpi{background:var(--nav);color:#fff;border-radius:3px;padding:10px;text-align:center;font-size:12px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi b.sm{font-size:15px;line-height:1.5;min-height:33px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:10px 12px;margin-bottom:12px}
+.card h2{font-size:14px;text-align:center;margin:0 0 8px;font-weight:600}
+.card p{margin:6px 0 0;color:var(--mut);font-size:12px}
+.r{display:grid;grid-template-columns:42% 1fr 52px;align-items:center;gap:8px;padding:3px 0;font-size:12px;cursor:default}
+.r.k{cursor:pointer}
+.r .l{text-align:right}
+.r .t{height:12px}
+.r .t i{display:block;height:12px;background:var(--bar);min-width:1px}
+.r.dim{opacity:.35}
+.r.on .t i{background:var(--sel)}
+.r .v{color:var(--mut);font-variant-numeric:tabular-nums}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.pair .t{display:grid;gap:2px;height:auto}
+.pair .t i{height:8px}
+.pair .t i.o{background:var(--bar2)}
+.leg{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--mut);margin-bottom:4px}
+.leg u{display:inline-block;width:10px;height:10px;margin-right:4px;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:12px;padding:5px 10px;border:1px solid var(--nav);background:var(--card);color:var(--ink);border-radius:3px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--nav);color:#fff}
+.stk{display:flex;height:12px}
+.stk i{display:block;height:12px}
+.home{background:var(--nav);color:#fff;padding:28px 18px 34px}
+.home h2{font-size:26px;margin:0 0 6px;font-weight:600;max-width:520px}
+.home p{margin:0 0 22px;opacity:.8}
+.hb{display:grid;gap:8px;max-width:380px}
+.hb button{display:flex;justify-content:space-between;font:inherit;font-weight:600;font-size:14px;padding:12px 14px;border:0;border-radius:3px;background:#fff;color:#17375e;cursor:pointer}
+footer{background:var(--nav);color:#fff;font-size:11px;padding:6px 14px}
+@media (max-width:700px){.wrap{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.clr,.asof{grid-column:1/-1;padding:0;margin:0 0 8px}.r{grid-template-columns:36% 1fr 46px}}
+.ed{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}.ed td,.ed th{padding:3px;border-top:1px solid var(--line);text-align:left}#pg input{width:100%;font:inherit;font-size:12px;padding:4px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink)}.eg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#pg label{display:block;font-size:12px;margin-bottom:6px}#pg h3{font-size:13px;margin:14px 0 6px}#save{font:inherit;font-size:13px;padding:8px 18px;border:0;border-radius:3px;background:var(--nav);color:#fff;cursor:pointer;margin-top:14px;width:auto}#msg{margin-left:10px;font-size:12px}
+#hp{font:inherit;font-size:12px;padding:5px;border-radius:3px;border:1px solid #fff;background:var(--card);color:var(--ink)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1 id="ttl">Інфекційна захворюваність в Одеській області</h1>
+<nav id="nav"></nav>
+<select id="hp" aria-label="Звітний місяць"></select>
+</header>
+<div id="home" class="home">
+<h2>Інфекційна захворюваність в Одеській області</h2>
+<p id="per">Жовтень та 10 місяців 2026 року</p>
+<div class="hb" id="hb"></div>
+</div>
+<div class="wrap" id="app" hidden>
+<aside>
+<button class="clr" id="clr">Очистити всі фільтри</button>
+<label>Період<select id="fp"><option value="o">Жовтень 2026</option><option value="m">10 місяців 2026</option></select></label>
+<label>Група інфекцій<select id="fg"></select></label>
+<label>Нозологія<select id="fn"></select></label>
+<div class="asof" id="asof">Дані: аналітична довідка ЦКПХ, жовтень 2026</div>
+</aside>
+<main id="pg"></main>
+</div>
+<footer>ДУ «Одеський ОЦКПХ МОЗ» · 2026</footer>
+<script>
+var G=["Гострі кишкові інфекції","Вакцинокеровані інфекції","Соціально значущі хвороби","Особливо небезпечні інфекції"];
+var N=[["Сальмонельоз",0,23,222,29,220],["ГЕК встановлені",0,166,2227,165,1685],["ГЕК не встановлені",0,364,3588,285,3142],["Гепатит А",0,22,58,1,5],["Протозойні кишкові хвороби",0,8,57,5,74],["Шигельоз",0,0,8,0,11],
+["Кашлюк",1,6,26,0,268],["Кір",1,0,2,0,49],["Епідемічний паротит",1,0,5,0,7],
+["Туберкульоз органів дихання",2,105,1086,106,1070],["Вірусні гепатити, крім А",2,20,156,14,193],
+["Лептоспіроз",3,1,3,1,5],["Хвороба Лайма",3,4,37,5,38]];
+var D=["Одеський","Ізмаїльський","Болградський","Б-Дністровський","Березівський","Подільський","Роздільнянський"];
+var T={ga_o:[19,1,1,0,0,0,1],ga_m:[51,2,3,0,0,0,2],vg_o:[23,9,3,0,1,1,5],lb_m:[20,2,0,0,0,14,1]};
+var TN={ga_o:["Гепатит А","o"],ga_m:["Гепатит А","m"],vg_o:["Вірусні гепатити","o"],lb_m:["Хвороба Лайма","m"]};
+var MN=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+var M=10,Y="2026",L=[],HIST={},CUR="2026-10",PICK=false;
+function dyn(){
+ var yr=+Y,pad=function(m){return (m<10?"0":"")+m},cur=[],pr=[],mx=1,i=S.sn;
+ for(var m=1;m<=12;m++){var d=HIST[yr+"-"+pad(m)],e=HIST[(yr-1)+"-"+pad(m)];
+  var c=d?d.N[i][2]:null,p=e?e.N[i][2]:(d?d.N[i][4]:null);cur.push(c);pr.push(p);mx=Math.max(mx,c||0,p||0)}
+ mx=Math.ceil(mx*1.1);
+ function ser(a,col){var o="",run=[];function fl(){if(run.length>1)o+='<polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+run.join(" ")+'"/>';run=[]}
+  a.forEach(function(v,k){if(v==null){fl();return}var x=50+k*52.7,y=230-v/mx*200;run.push(x.toFixed(1)+","+y.toFixed(1));o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.5" fill="'+col+'"><title>'+MN[k]+': '+v+'</title></circle><text x="'+x.toFixed(1)+'" y="'+(y-7).toFixed(1)+'" text-anchor="middle" font-size="9" fill="var(--mut)">'+v+'</text>'});fl();return o}
+ var g="";[0,.5,1].forEach(function(t){var y=230-t*200;g+='<line x1="44" x2="630" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="40" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="var(--mut)">'+Math.round(mx*t)+'</text>'});
+ MN.forEach(function(n,k){g+='<text x="'+(50+k*52.7).toFixed(1)+'" y="248" text-anchor="middle" font-size="10" fill="var(--mut)">'+n.slice(0,3)+'</text>'});
+ var opts=N.map(function(x,k){return '<option value="'+k+'"'+(k==i?' selected':'')+'>'+x[0]+'</option>'}).join("");
+ $("pg").innerHTML='<div class="card"><h2>Помісячна динаміка випадків</h2><label>Нозологія<select id="sn" style="width:100%;font:inherit;padding:5px">'+opts+'</select></label><div class="leg"><span><u style="background:var(--bar2)"></u>'+(yr-1)+'</span><span><u style="background:var(--bar)"></u>'+yr+'</span></div><svg viewBox="0 0 640 256" width="100%" role="img" aria-label="Динаміка по місяцях">'+g+ser(pr,"var(--bar2)")+ser(cur,"var(--bar)")+'</svg><p>Крива будується лише з уже збережених місяців (колонка «місяць» у формі «Дані»). Щоб побачити сезонність, додайте січень–вересень з попередніх довідок. Попередній рік береться з колонки «2025».</p></div>';
+ $("sn").onchange=function(){S.sn=+this.value;dyn()}
+}
+function cum(m){return m+(m==1?" місяць":m<5?" місяці":" місяців")}
+function setL(){L=[MN[M-1],cum(M)]}
+function apply(o){N=o.N;T=o.T;A=o.A;AG=o.AG;M=o.M;Y=o.Y;setL()}
+function rebuildHP(){var ks=Object.keys(HIST).sort().reverse();$("hp").innerHTML=ks.map(function(k){var p=k.split("-");return '<option value="'+k+'"'+(k==CUR?' selected':'')+'>'+MN[+p[1]-1]+' '+p[0]+'</option>'}).join("")}
+function tl(k){return TN[k][0]+", "+(TN[k][1]=="o"?L[0].toLowerCase():L[1])}
+var A=[["Сальмонельоз",30.4],["ГЕК встановлені",58],["ГЕК не встановлені",68.4],["Гепатит А",18],["Кашлюк",100],["Туберкульоз орг. дихання",5.7],["Вірусні гепатити",12]];
+var AG=[["до 1 року",11.5],["1–4 роки",33.3],["5–9 років",25],["10–14 років",18.8],["15–17 років",11.5]];
+var S={pg:"home",p:"o",g:-1,n:-1,t:"ga_o",sn:2};
+var DB=null,CAN=false;
+function labels(){$("per").textContent=L[0]+" та "+L[1]+" "+Y+" року";$("asof").textContent="Дані: аналітична довідка ЦКПХ, "+L[0].toLowerCase()+" "+Y;$("fp").options[0].text=L[0]+" "+Y;$("fp").options[1].text=L[1]+" "+Y}
+var $=function(i){return document.getElementById(i)};
+function f(n){return String(n).replace(".",",")}
+function esc(s){return String(s)}
+function bars(rows,max,opt){opt=opt||{};return rows.map(function(r){
+ return '<div class="r'+(opt.k?" k":"")+(r.dim?" dim":"")+(r.on?" on":"")+'"'+(r.id!=null?' data-g="'+r.id+'"':'')+'><span class="l">'+r.l+'</span><span class="t"><i style="width:'+(max?r.v/max*100:0)+'%"></i></span><span class="v">'+r.s+'</span></div>'}).join("")}
+function val(x){return S.p=="o"?x[2]:x[3]}
+function prev(x){return S.p=="o"?x[4]:x[5]}
+function filt(){return N.filter(function(x,i){return (S.g<0||x[1]==S.g)&&(S.n<0||N.indexOf(x)==S.n)})}
+function general(){
+ var L=filt(),tot=0,pv=0,top=null,nz=0;
+ L.forEach(function(x){tot+=val(x);pv+=prev(x);if(val(x)>0)nz++;if(!top||val(x)>val(top))top=x});
+ var ch=pv?Math.round((tot-pv)/pv*1000)/10:0;
+ var gs=G.map(function(g,i){var a=0,b=0;N.forEach(function(x){if(x[1]==i&&(S.n<0||N.indexOf(x)==S.n)){a+=val(x);b+=prev(x)}});return{l:g,v:a,p:b,id:i,s:a,on:S.g==i,dim:S.g>=0&&S.g!=i}});
+ var gm=Math.max.apply(null,gs.map(function(x){return Math.max(x.v,x.p)}));
+ var ns=L.slice().sort(function(a,b){return val(b)-val(a)}).map(function(x){return{l:x[0],v:val(x),s:val(x)}});
+ var gp=gs.map(function(x){return '<div class="r pair"><span class="l">'+x.l+'</span><span class="t"><i class="o" style="width:'+(gm?x.p/gm*100:0)+'%"></i><i style="width:'+(gm?x.v/gm*100:0)+'%"></i></span><span class="v">'+x.p+' / '+x.v+'</span></div>'}).join("");
+ $("pg").innerHTML='<div class="kpis"><div class="kpi">Випадки, всього<b>'+tot+'</b></div><div class="kpi">До минулого року<b>'+(pv?(ch>0?"+":"")+f(ch)+"%":"—")+'</b></div><div class="kpi">Нозологій з випадками<b>'+nz+'</b></div><div class="kpi">Найпоширеніша нозологія<b class="sm">'+(top&&val(top)>0?top[0]:"—")+'</b></div></div>'
+ +'<div class="two"><div class="card"><h2>Випадки по групах інфекцій</h2>'+bars(gs,gm,{k:1})+'<p>Натисніть на групу, щоб відфільтрувати.</p></div>'
+ +'<div class="card"><h2>Випадки по нозологіях</h2>'+bars(ns,ns.length?ns[0].v:0)+'</div></div>'
+ +'<div class="card pair"><h2>Порівняння з минулим роком, по групах</h2><div class="leg"><span><u style="background:var(--bar2)"></u>2025</span><span><u style="background:var(--bar)"></u>2026</span></div>'+gp+'<p>Підсумки рахуються за нозологіями, наведеними в довідці. Грип, ГРВІ та COVID-19 не включені. Помісячної динаміки в довідці немає.</p></div>';
+ document.querySelectorAll(".r.k").forEach(function(e){e.onclick=function(){var i=+e.dataset.g;S.g=S.g==i?-1:i;S.n=-1;sync();draw()}});
+}
+function terr(){
+ var tabs=Object.keys(T).map(function(k){return '<button aria-pressed="'+(S.t==k)+'" data-t="'+k+'">'+tl(k)+'</button>'}).join("");
+ var v=T[S.t],m=Math.max.apply(null,v),tot=v.reduce(function(a,b){return a+b},0);
+ var rows=D.map(function(d,i){return{l:d,v:v[i],s:v[i]}}).sort(function(a,b){return b.v-a.v});
+ var P=[[2,1],[0,2],[0,1],[1,1],[2,0],[0,0],[1,0]],mp='<div class="card"><h2>Карта області (схема): '+tl(S.t)+'</h2><svg viewBox="0 0 330 250" width="100%" style="max-width:420px;display:block;margin:0 auto" role="img" aria-label="Схематична карта районів">';
+ D.forEach(function(d,i){var t=m?v[i]/m:0,x=10+P[i][0]*107,y=10+P[i][1]*80,c=t>.5?"#fff":"var(--ink)";
+  mp+='<g><title>'+d+': '+v[i]+'</title><rect x="'+x+'" y="'+y+'" width="100" height="70" rx="8" fill="'+(v[i]?'var(--bar)':'var(--bg)')+'" fill-opacity="'+(v[i]?(.15+.85*t).toFixed(2):1)+'" stroke="var(--line)"/><text x="'+(x+50)+'" y="'+(y+28)+'" text-anchor="middle" font-size="10" fill="'+c+'">'+d+'</text><text x="'+(x+50)+'" y="'+(y+54)+'" text-anchor="middle" font-size="20" font-weight="700" fill="'+c+'">'+v[i]+'</text></g>'});
+ mp+='</svg><p>Схематична карта: райони розташовані приблизно за географією, межі не в масштабі. Чим темніше, тим більше випадків.</p></div>';
+ $("pg").innerHTML='<div class="tabs">'+tabs+'</div><div class="kpis"><div class="kpi">Випадки, всього<b>'+tot+'</b></div><div class="kpi">Територій з випадками<b>'+v.filter(function(x){return x>0}).length+'</b></div><div class="kpi">Найбільше<b class="sm">'+rows[0].l+'</b></div></div>'+mp+'<div class="card"><h2>'+tl(S.t)+': випадки по територіях</h2>'+bars(rows,m)+'<p>Показано показники, для яких довідка наводить повний розподіл за районами.</p></div>';
+ document.querySelectorAll(".tabs button").forEach(function(e){e.onclick=function(){S.t=e.dataset.t;terr()}});
+}
+function age(){
+ var rows=A.map(function(a){return '<div class="r"><span class="l">'+a[0]+'</span><span class="t stk"><i style="width:'+a[1]+'%;background:var(--sel)"></i><i style="width:'+(100-a[1])+'%;background:var(--bar)"></i></span><span class="v">'+f(a[1])+'%</span></div>'}).join("");
+ var ag=bars(AG.map(function(a){return{l:a[0],v:a[1],s:f(a[1])+"%"}}),40);
+ $("pg").innerHTML='<div class="two"><div class="card"><h2>Частка дітей до 17 років, '+L[0].toLowerCase()+'</h2><div class="leg"><span><u style="background:var(--sel)"></u>Діти</span><span><u style="background:var(--bar)"></u>Дорослі</span></div>'+rows+'</div><div class="card"><h2>ГЕК встановлені: вікова структура, '+L[0].toLowerCase()+'</h2>'+ag+'<p>Діти склали '+f(A[1][1])+'% хворих.</p></div></div>';
+}
+function sync(){$("fg").value=S.g;$("fn").value=S.n;$("fp").value=S.p}
+function draw(){
+ labels();var h=S.pg=="home";$("home").hidden=!h;$("app").hidden=h;
+ var names=[["home","Головна"],["gen","Загальні дані"],["ter","Територіальний розподіл"],["age","Віковий розподіл"],["dyn","Динаміка"]];
+ 
+ $("nav").innerHTML=names.map(function(n){return '<button data-p="'+n[0]+'" aria-pressed="'+(S.pg==n[0])+'">'+n[1]+'</button>'}).join("");
+ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){S.pg=b.dataset.p;draw()}});
+ document.querySelectorAll("aside label").forEach(function(l,i){l.style.display=(S.pg=="gen"||(S.pg=="ter"&&i>9)||(S.pg=="age"&&i>9))?"":"none"});
+ $("app").querySelector("aside").style.display=S.pg=="gen"?"":"none";
+ $("app").style.gridTemplateColumns=S.pg=="gen"?"":"1fr";
+ if(S.pg=="gen")general();else if(S.pg=="ter")terr();else if(S.pg=="age")age();else if(S.pg=="dyn")dyn();
+}
+$("hb").innerHTML=[["gen","Загальні дані"],["ter","Територіальний розподіл"],["age","Віковий розподіл"],["dyn","Динаміка по місяцях"]].map(function(n){return '<button data-p="'+n[0]+'">'+n[1]+'<span>&rarr;</span></button>'}).join("");
+document.querySelectorAll("#hb button").forEach(function(b){b.onclick=function(){S.pg=b.dataset.p;draw()}});
+$("fg").innerHTML='<option value="-1">Усі</option>'+G.map(function(g,i){return '<option value="'+i+'">'+g+'</option>'}).join("");
+$("fn").innerHTML='<option value="-1">Усі</option>'+N.map(function(x,i){return '<option value="'+i+'">'+x[0]+'</option>'}).join("");
+$("fp").onchange=function(){S.p=this.value;draw()};
+$("fg").onchange=function(){S.g=+this.value;S.n=-1;sync();draw()};
+$("fn").onchange=function(){S.n=+this.value;if(S.n>=0)S.g=N[S.n][1];sync();draw()};
+$("clr").onclick=function(){S.g=-1;S.n=-1;S.p="o";sync();draw()};
+HIST["2026-10"]={N:N,T:T,A:A,AG:AG,M:10,Y:"2026"};setL();rebuildHP();
+$("hp").onchange=function(){CUR=this.value;PICK=true;apply(HIST[CUR]);draw()};
+draw();
+fetch("data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){HIST=j.months;var ks=Object.keys(HIST).sort();CUR=ks[ks.length-1];apply(HIST[CUR]);rebuildHP();draw()}).catch(function(){});
+</script>
+</body>
+</html>

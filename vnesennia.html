@@ -1,2 +1,94 @@
-<!doctype html>
-<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Внесення даних CDC</title><style>:root{--green:#126d5a;--bg:#f3f7f6}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,sans-serif;color:#18332f}.wrap{max-width:980px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center}.card{background:#fff;border:1px solid #e2ebe8;border-radius:16px;padding:18px;margin:16px 0}label{display:block;font-size:13px;color:#55706a;margin-bottom:6px}input{width:100%;padding:10px;border:1px solid #cadbd5;border-radius:8px}button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer}.row{display:grid;grid-template-columns:110px repeat(5,1fr);gap:8px;align-items:end}.head{font-size:12px;color:#55706a}.actions{display:flex;gap:12px;align-items:center}.meta{display:grid;grid-template-columns:1fr 1fr 140px;gap:12px}@media(max-width:800px){.row{grid-template-columns:90px repeat(5,120px)}.table-wrap{overflow:auto}.meta{grid-template-columns:1fr}}</style></head><body><main class="wrap"><div class="top"><h1>Внесення даних</h1><button id="download" disabled>Скачати data.json</button></div><div class="card"><div class="actions"><div><label>Оберіть поточний data.json</label><input id="file" type="file" accept="application/json,.json"></div></div></div><div class="card meta"><div><label>Назва організації</label><input id="organization"></div><div><label>Період</label><input id="period"></div><div><label>Валюта</label><input id="currency"></div></div><div class="card table-wrap"><div class="row head"><b>Місяць</b><span>Людей</span><span>Домогосп.</span><span>Наборів</span><span>Надійшло</span><span>Використано</span></div><div id="rows"></div></div></main><script>const names=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];let data=null;function blank(){return {period:new Date().getFullYear().toString(),currency:'UAH',updatedAt:new Date().toISOString().slice(0,10),organization:'CDC',rows:names.map(month=>({month,beneficiaries:0,households:0,aidKits:0,fundsRaised:0,fundsSpent:0}))}}function render(d){data=d;organization.value=d.organization||'';period.value=d.period||'';currency.value=d.currency||'UAH';rows.innerHTML=d.rows.map((x,i)=>`<div class="row"><b>${x.month}</b><input type="number" min="0" data-i="${i}" data-k="beneficiaries" value="${x.beneficiaries||0}"><input type="number" min="0" data-i="${i}" data-k="households" value="${x.households||0}"><input type="number" min="0" data-i="${i}" data-k="aidKits" value="${x.aidKits||0}"><input type="number" min="0" data-i="${i}" data-k="fundsRaised" value="${x.fundsRaised||0}"><input type="number" min="0" data-i="${i}" data-k="fundsSpent" value="${x.fundsSpent||0}"></div>`).join('');download.disabled=false}file.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{render(JSON.parse(await f.text()))}catch(x){alert('Це не коректний JSON-файл')}};rows.oninput=e=>{if(e.target.dataset.i)data.rows[+e.target.dataset.i][e.target.dataset.k]=Number(e.target.value)||0};download.onclick=()=>{data.organization=organization.value||'CDC';data.period=period.value||new Date().getFullYear().toString();data.currency=currency.value||'UAH';data.updatedAt=new Date().toISOString().slice(0,10);const b=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='data.json';a.click();URL.revokeObjectURL(a.href)};render(blank());</script></body></html>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Внесення даних</title>
+<style>
+:root{--nav:#17375e;--bg:#f3f5f9;--card:#fff;--ink:#17375e;--mut:#5b6f8a;--line:#d9e0ea;--sel:#ff8a1e}
+@media (prefers-color-scheme:dark){:root{--nav:#0f2a4a;--bg:#0b1626;--card:#12263f;--ink:#dbe7f5;--mut:#8ea5c2;--line:#25405f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:var(--nav);color:#fff;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1 1 200px}
+button{font:inherit;font-size:13px;padding:7px 14px;border:1px solid var(--nav);border-radius:3px;background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"],button.p{background:var(--nav);color:#fff}
+header button{border-color:#fff}header button[aria-pressed="true"]{background:transparent}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 6px}h3{font-size:13px;margin:14px 0 6px}
+p{color:var(--mut);font-size:12px;margin:4px 0 10px}
+table{border-collapse:collapse;font-size:12px;min-width:780px;width:100%}td,th{padding:3px;border-top:1px solid var(--line);text-align:left}
+input,select{font:inherit;font-size:12px;padding:4px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);width:100%}
+.eg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+label{display:block;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.warn{color:var(--sel);font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Внесення даних (Одеський ОЦКПХ)</h1><span id="tabs" class="row" style="margin:0"></span></header>
+<main>
+<div class="card" id="top">
+<div class="row"><button class="p" id="dl">Завантажити data.json</button><span id="st" class="warn"></span></div>
+<p>Внесіть дані, натисніть «Зберегти», потім «Завантажити data.json» і замініть цим файлом старий `data.json` на сайті. Дашборд підхопить нові місяці автоматично.</p>
+<div id="ld" hidden><p>Не вдалося завантажити data.json. Оберіть поточний файл вручну:</p><input type="file" id="fi" accept=".json"></div>
+</div>
+<div id="pg"></div>
+</main>
+<script>
+var MN=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+var D=["Одеський","Ізмаїльський","Болградський","Б-Дністровський","Березівський","Подільський","Роздільнянський"];
+var TL={ga_o:"Гепатит А, за місяць",ga_m:"Гепатит А, накопичувально",vg_o:"Вірусні гепатити, за місяць",lb_m:"Хвороба Лайма, накопичувально"};
+var DATA=null,Y=2026,tab="b",by="26",sel="",dirty=false,$=function(i){return document.getElementById(i)};
+function pad(m){return (m<10?"0":"")+m}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function keys(){return Object.keys(DATA.months).sort()}
+function tpl(m){var t=clone(DATA.months[keys().pop()]);t.M=m;t.Y=String(Y);t.N.forEach(function(x){x[2]=x[3]=x[4]=x[5]=0});Object.keys(t.T).forEach(function(k){t.T[k]=t.T[k].map(function(){return 0})});t.A.forEach(function(a){a[1]=0});t.AG.forEach(function(a){a[1]=0});return t}
+function mark(){dirty=true;$("st").textContent="Є незавантажені зміни"}
+function load(j){DATA=j;var k=keys();Y=+k[k.length-1].split("-")[0];sel=k[k.length-1];$("ld").hidden=true;render()}
+fetch("data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(load).catch(function(){$("ld").hidden=false});
+$("fi").onchange=function(){var f=this.files[0],r=new FileReader();r.onload=function(){try{load(JSON.parse(r.result))}catch(e){alert("Файл не схожий на data.json")}};r.readAsText(f)};
+$("dl").onclick=function(){if(!DATA)return;var s=JSON.stringify(DATA).replace(/\],\[/g,"],\n[");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/json"}));a.download="data.json";document.body.appendChild(a);a.click();a.remove();dirty=false;$("st").textContent=""};
+window.onbeforeunload=function(){return dirty?"Є незавантажені зміни":undefined};
+function render(){
+ $("tabs").innerHTML=[["b","Місяці за рік"],["d","Райони та вік"]].map(function(t){return '<button data-t="'+t[0]+'" aria-pressed="'+(tab==t[0])+'">'+t[1]+'</button>'}).join("");
+ document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;render()}});
+ if(tab=="b")grid();else dist();
+}
+function get(m,i,y){var d=DATA.months[Y+"-"+pad(m)];if(y=="26")return d?d.N[i][2]:"";var e=DATA.months[(Y-1)+"-"+pad(m)];return e?e.N[i][2]:(d?d.N[i][4]:"")}
+function grid(){
+ var N=DATA.months[keys()[0]].N,h='<div class="card"><h2>Випадки по місяцях</h2><p>Вносьте кількість за кожен окремий місяць, а не накопичувальну; накопичувальні підсумки програма порахує сама. Місяць зберігається, якщо за нього внесено хоча б одне значення за обраний рік; порожня клітинка у збереженому місяці вважається нулем.</p><div class="row"><label style="width:110px">Рік<input id="yr" type="number" value="'+Y+'"></label><button data-by="26" aria-pressed="'+(by=="26")+'">'+Y+'</button><button data-by="25" aria-pressed="'+(by=="25")+'">'+(Y-1)+'</button></div>';
+ ["26","25"].forEach(function(y){h+='<div class="by" data-y="'+y+'"'+(y==by?'':' hidden')+' style="overflow-x:auto"><table><tr><th>Нозологія</th>'+MN.map(function(n){return '<th>'+n.slice(0,3)+'</th>'}).join('')+'</tr>'+N.map(function(x,i){return '<tr><td>'+x[0]+'</td>'+MN.map(function(_,k){return '<td><input type="number" min="0" step="any" data-bi="'+i+'" data-bm="'+(k+1)+'" data-by="'+y+'" value="'+get(k+1,i,y)+'"></td>'}).join('')+'</tr>'}).join('')+'</table></div>'});
+ $("pg").innerHTML=h+'<button class="p" id="sv">Зберегти</button> <span id="m1"></span></div>';
+ $("yr").onchange=function(){Y=+this.value||Y;grid()};
+ document.querySelectorAll("button[data-by]").forEach(function(b){b.onclick=function(){by=b.dataset.by;grid()}});
+ $("sv").onclick=saveGrid;
+}
+function saveGrid(){
+ var v={"26":{},"25":{}},n=0;
+ document.querySelectorAll("input[data-bi]").forEach(function(e){var d=e.dataset;if(e.value!==""){(v[d.by][d.bm]=v[d.by][d.bm]||{})[d.bi]=+e.value}});
+ for(var m=1;m<=12;m++){if(!v["26"][m])continue;
+  var key=Y+"-"+pad(m),old=DATA.months[key],o=old?clone(old):tpl(m);
+  o.N.forEach(function(x,i){[["26",2,3],["25",4,5]].forEach(function(c){var s=0,full=true;
+   for(var k=1;k<=m;k++){var q=(v[c[0]][k]||{})[i];if(q==null)full=false;else s+=q}
+   var cu=(v[c[0]][m]||{})[i];if(cu!=null||c[0]=="26")x[c[1]]=cu==null?0:cu;
+   if(full||!old)x[c[2]]=s})});
+  DATA.months[key]=o;n++}
+ $("m1").textContent=n?"Збережено місяців: "+n+". Тепер завантажте data.json.":"Немає чисел за "+Y;if(n)mark();
+}
+function dist(){
+ var k=keys(),d=DATA.months[sel]||DATA.months[k[k.length-1]],h='<div class="card"><h2>Райони та вікова структура</h2><p>Показники, для яких довідка наводить розподіл по районах, і вікова структура. Оберіть місяць, який уже збережено на вкладці «Місяці за рік».</p><label style="max-width:240px">Місяць<select id="sm">'+k.map(function(x){var p=x.split("-");return '<option value="'+x+'"'+(x==sel?' selected':'')+'>'+MN[+p[1]-1]+' '+p[0]+'</option>'}).join('')+'</select></label>';
+ Object.keys(d.T).forEach(function(t){h+='<h3>'+(TL[t]||t)+'</h3><div class="eg">'+D.map(function(n,i){return '<label>'+n+'<input type="number" min="0" step="any" data-t="'+t+'" data-i="'+i+'" value="'+d.T[t][i]+'"></label>'}).join('')+'</div>'});
+ h+='<h3>Частка дітей, %</h3><div class="eg">'+d.A.map(function(a,i){return '<label>'+a[0]+'<input type="number" min="0" step="any" data-a="'+i+'" value="'+a[1]+'"></label>'}).join('')+'</div>';
+ h+='<h3>ГЕК встановлені: вікові групи, %</h3><div class="eg">'+d.AG.map(function(a,i){return '<label>'+a[0]+'<input type="number" min="0" step="any" data-g="'+i+'" value="'+a[1]+'"></label>'}).join('')+'</div>';
+ $("pg").innerHTML=h+'<p></p><button class="p" id="sv">Зберегти</button> <span id="m1"></span></div>';
+ $("sm").onchange=function(){sel=this.value;dist()};
+ $("sv").onclick=function(){var o=DATA.months[sel];
+  document.querySelectorAll("#pg input").forEach(function(e){var x=e.dataset,v=+e.value||0;if(x.t)o.T[x.t][x.i]=v;else if(x.a!=null)o.A[x.a][1]=v;else if(x.g!=null)o.AG[x.g][1]=v});
+  $("m1").textContent="Збережено. Тепер завантажте data.json.";mark()};
+}
+</script>
+</body>
+</html>
